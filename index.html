@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chicago Calendar</title>
+<meta name="claude:search" content="A newspaper-style events calendar for Chicago listing classical concerts, theater, comedy and public talks. Filter by category, week, free events or a search word, and see shows now playing beside a day-by-day list. Looks like the calendar page of a daily paper with Chicago flag stripes and stars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a city paper's weekend calendar page, calm and dense
+   IDEA the printed calendar section, ruled columns and hanging dates
+   PICTURE masthead with the Chicago flag's two blue stripes and four red stars; the list itself below
+   COLOUR newsprint white, ink, flag blue #41B6E6 field, flag red #E4002B accent
+   TYPE Newsreader display + Public Sans text
+   LAYOUT masthead band, filter bar, then day list with a Now playing rail at right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1419);--ink:light-dark(#14171a,#eef1f4);--mute:light-dark(#5b636b,#9aa5b0);--rule:light-dark(#d9dee3,#2a333c);--blue:#41b6e6;--deep:light-dark(#0e6f99,#7fd0f2);--red:light-dark(#d1001f,#ff5a6e);--chip:light-dark(#eef7fc,#16222c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mast{border-bottom:3px double var(--ink)}
+.flag{display:grid;grid-template-rows:1fr auto 1fr;height:clamp(120px,16vw,170px);position:relative}
+.flag .s{background:var(--blue)}
+.flag .mid{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px;padding:10px 0}
+h1{font:700 clamp(34px,6vw,56px)/1.02 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0}
+.stars{display:flex;gap:clamp(6px,1.6vw,18px);justify-content:flex-end}
+.stars svg{width:clamp(22px,3.6vw,40px);height:auto;fill:var(--red)}
+.dek{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding:8px 0 10px;color:var(--mute);font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:12px;padding-bottom:12px}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.bar button{font:600 14px/1 "Public Sans",sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--bg);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.c-classical{background:var(--deep)}.c-stage{background:var(--red)}.c-comedy{background:#e0a100}.c-talks{background:#3c8d5a}
+#q{font:16px "Public Sans",sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:20px;background:var(--bg);color:var(--ink);flex:1 1 180px;max-width:280px}
+.free{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:40px}
+.free input{width:18px;height:18px;accent-color:var(--deep)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:40px;padding-top:24px;padding-bottom:48px}
+.day{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:18px;border-top:1px solid var(--ink);padding:14px 0 6px}
+.dt{font-family:Newsreader,Georgia,serif;line-height:1}
+.dt b{display:block;font-size:44px;font-weight:700}
+.dt span{display:block;font-size:15px;color:var(--mute);margin-top:4px}
+.dt .today{color:var(--red);font-weight:700}
+.ev{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
+.ev:last-child{border-bottom:0;margin-bottom:0}
+.kick{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.kick .tm{color:var(--ink);font-weight:700;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--chip);color:var(--deep)}
+.tag.f{background:color-mix(in srgb,#3c8d5a 16%,transparent);color:light-dark(#2b6b43,#8fd3a8)}
+.ev h3{font:600 21px/1.2 Newsreader,Georgia,serif;margin:4px 0 2px}
+.ev h3 a{text-decoration:none}.ev h3 a:hover{text-decoration:underline}
+.ev p{margin:0;font-size:15px}
+.ev .where{color:var(--mute);font-size:14px}
+aside h2,.side h2{font:700 26px/1.1 Newsreader,Georgia,serif;margin:0 0 4px;padding-top:14px;border-top:3px solid var(--ink)}
+aside .note{font-size:14px;color:var(--mute);margin:0 0 12px}
+.run{padding:10px 0;border-bottom:1px solid var(--rule)}
+.run h3{font:600 18px/1.2 Newsreader,Georgia,serif;margin:2px 0}
+.run h3 a{text-decoration:none}
+.run .k{font-size:13px;color:var(--mute)}
+.run .k b{color:var(--ink);white-space:nowrap}
+.empty{padding:40px 0;color:var(--mute);font-size:17px;border-top:1px solid var(--ink)}
+footer{border-top:3px double var(--ink);padding-top:16px;padding-bottom:40px;font-size:14px;color:var(--mute)}
+footer ul{columns:2 260px;padding-left:18px;margin:8px 0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{order:-1}aside .list{max-height:none}}
+@media(max-width:600px){.flag .mid{grid-template-columns:1fr}.stars{justify-content:flex-start}.day{grid-template-columns:3.6em minmax(0,1fr);gap:12px}.dt b{font-size:34px}.bar{position:static}#q{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.ev,.run{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="flag">
+    <div class="s"></div>
+    <div class="wrap mid">
+      <h1>Chicago Calendar</h1>
+      <div class="stars" aria-hidden="true"></div>
+    </div>
+    <div class="s"></div>
+  </div>
+  <div class="wrap dek"><span>Concerts, theater, comedy and talks around town</span><span id="upd">Loading listings…</span></div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="grp" id="cats" role="group" aria-label="Category"></div>
+  <div class="grp" id="when" role="group" aria-label="When"></div>
+  <label class="free"><input type="checkbox" id="freeOnly"> Free only</label>
+  <input id="q" type="search" placeholder="Search venue, artist, area" aria-label="Search">
+</div></div>
+<main class="wrap">
+  <section id="days" aria-label="Day by day"></section>
+  <aside>
+    <h2>Now playing</h2>
+    <p class="note">Shows with runs in the dates you picked.</p>
+    <div class="list" id="runs"></div>
+  </aside>
+</main>
+<footer class="wrap">
+  <strong>Where these come from</strong>
+  <ul id="src"></ul>
+  Listings are gathered every Monday. Check the venue before you go; times and runs change.
+</footer>
+<script>
+{
+const CATS=[["all","All"],["classical","Classical"],["stage","Theater"],["comedy","Comedy"],["talks","Talks"]];
+const WHEN=[["week","Next 7 days"],["next","Next week"],["month","Next 30 days"],["all","Everything"]];
+const NAME={classical:"Classical",stage:"Theater",comedy:"Comedy",talks:"Talk"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=(d,o)=>d.toLocaleDateString("en-US",o);
+const today=new Date();today.setHours(0,0,0,0);
+let st={cat:"all",when:"month",free:false,q:""};
+try{Object.assign(st,JSON.parse(localStorage.getItem("chiCal")||"{}"));st.q=""}catch(e){}
+const save=()=>{try{localStorage.setItem("chiCal",JSON.stringify({cat:st.cat,when:st.when,free:st.free}))}catch(e){}};
+const star='<svg viewBox="-10 -10 20 20"><path d="'+Array.from({length:12},(_,i)=>{const r=i%2?3.6:9.5,a=Math.PI/6*i-Math.PI/2;return(i?"L":"M")+(r*Math.cos(a)).toFixed(2)+" "+(r*Math.sin(a)).toFixed(2)}).join("")+'Z"/></svg>';
+document.querySelector(".stars").innerHTML=star.repeat(4);
+let DATA=[];
+const btns=(el,list,k)=>{el.innerHTML=list.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st[k]===v}">${v!=="all"&&k==="cat"?`<span class="dot c-${v}"></span>`:""}${l}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;st[k]=b.dataset.v;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();render()}};
+btns(document.getElementById("cats"),CATS,"cat");
+btns(document.getElementById("when"),WHEN,"when");
+const fo=document.getElementById("freeOnly");fo.checked=st.free;fo.onchange=()=>{st.free=fo.checked;save();render()};
+const q=document.getElementById("q");q.oninput=()=>{st.q=q.value.trim().toLowerCase();render()};
+function range(){const dow=(today.getDay()+6)%7;
+  if(st.when==="week")return[today,add(today,6)];
+  if(st.when==="next"){const s=add(today,7-dow);return[s,add(s,6)]}
+  if(st.when==="month")return[today,add(today,29)];
+  return[today,add(today,400)]}
+function match(e){if(st.cat!=="all"&&e.c!==st.cat)return false;if(st.free&&!e.f)return false;
+  if(st.q&&!(e.t+" "+e.w+" "+e.v+" "+e.a+" "+(e.tag||"")).toLowerCase().includes(st.q))return false;return true}
+const tags=e=>`${e.tag?`<span class="tag">${esc(e.tag)}</span>`:""}${e.f?`<span class="tag f">Free</span>`:""}`;
+const link=(e,inner)=>safeUrl(e.u)?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${inner}</a>`:inner;
+function render(){
+  const[s,t]=range(),sk=key(s),tk=key(t),days={},runs=[];
+  for(const e of DATA){if(!match(e))continue;
+    const a=e.d,b=e.e||e.d;if(b<sk||a>tk)continue;
+    const span=(pd(b)-pd(a))/864e5;
+    if(e.e&&span>3){runs.push(e);if(a>=sk&&a<=tk)(days[a]=days[a]||[]).push({...e,open:1});continue}
+    for(let d=pd(a);key(d)<=b;d=add(d,1)){const k=key(d);if(k<sk||k>tk)continue;(days[k]=days[k]||[]).push(e)}}
+  const ks=Object.keys(days).sort();
+  document.getElementById("days").innerHTML=ks.length?ks.map(k=>{const d=pd(k),isT=k===key(today);
+    const list=days[k].sort((x,y)=>(x.tm?0:1)-(y.tm?0:1)||tmv(x.tm)-tmv(y.tm));
+    return`<div class="day"><div class="dt"><b>${d.getDate()}</b><span class="${isT?"today":""}">${isT?"Today":fmt(d,{weekday:"short"})}</span><span>${fmt(d,{month:"short"})}</span></div><div>${list.map(e=>`<article class="ev"><div class="kick"><span><span class="dot c-${esc(e.c)}"></span>${esc(NAME[e.c]||e.c)}</span>${e.tm?`<span class="tm">${esc(e.tm)}</span>`:""}${e.open?`<span class="tm">Opens</span>`:""}${tags(e)}</div><h3>${link(e,esc(e.t))}</h3><p>${esc(e.w)}</p><p class="where">${esc(e.v)}${e.a&&e.a!==e.v?", "+esc(e.a):""}</p></article>`).join("")}</div></div>`}).join("")
+    :`<p class="empty">Nothing matches. Try another category or a wider date range.</p>`;
+  runs.sort((x,y)=>(x.e||"").localeCompare(y.e||""));
+  document.getElementById("runs").innerHTML=runs.length?runs.map(e=>`<div class="run"><div class="k"><span class="dot c-${esc(e.c)}"></span>${esc(e.v)}, ${esc(e.a)}</div><h3>${link(e,esc(e.t))}</h3><div class="k">${e.d<=key(today)?"Now":"From <b>"+fmt(pd(e.d),{month:"short",day:"numeric"})+"</b>"} through <b>${fmt(pd(e.e),{month:"short",day:"numeric"})}</b></div></div>`).join(""):`<p class="note">No runs in these dates.</p>`}
+function tmv(s){const m=/(\d+)(?::(\d+))?/.exec(s||"");if(!m)return 0;let h=+m[1]%12;if(/pm/i.test(s))h+=12;return h*60+(+m[2]||0)}
+fetch("events.json").then(r=>r.json()).then(j=>{
+  DATA=(j.events||[]).filter(e=>(e.e||e.d)>=key(today));
+  document.getElementById("upd").textContent="Updated "+fmt(pd(j.updated),{weekday:"long",month:"long",day:"numeric"})+" · "+DATA.length+" listings";
+  document.getElementById("src").innerHTML=(j.sources||[]).map(s=>`<li>${safeUrl(s.u)?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}</li>`).join("");
+  render()}).catch(()=>{document.getElementById("upd").textContent="Listings could not load.";document.getElementById("days").innerHTML='<p class="empty">The listings file did not load. Try reloading the page.</p>'});
+}
+</script>
+</body>
+</html>
