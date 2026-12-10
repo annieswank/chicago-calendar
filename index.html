@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Classical concerts, theater, comedy and public talks around Chicago, refreshed every morning.">
 <title>Chicago Calendar</title>
 <meta name="claude:search" content="A newspaper-style events calendar for Chicago listing classical concerts, theater, comedy and public talks. Filter by category, week, free events or a search word, and see shows now playing beside a day-by-day list. Looks like the calendar page of a daily paper with Chicago flag stripes and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -100,7 +101,7 @@ footer ul{columns:2 260px;padding-left:18px;margin:8px 0}
 <footer class="wrap">
   <strong>Where these come from</strong>
   <ul id="src"></ul>
-  Listings are gathered every Monday. Check the venue before you go; times and runs change.
+  Listings are gathered automatically every morning. Check the venue before you go; times and runs change.
 </footer>
 <script>
 {
@@ -153,7 +154,7 @@ function tmv(s){const m=/(\d+)(?::(\d+))?/.exec(s||"");if(!m)return 0;let h=+m[1
 fetch("events.json").then(r=>r.json()).then(j=>{
   DATA=(j.events||[]).filter(e=>(e.e||e.d)>=key(today));
   document.getElementById("upd").textContent="Updated "+fmt(pd(j.updated),{weekday:"long",month:"long",day:"numeric"})+" · "+DATA.length+" listings";
-  document.getElementById("src").innerHTML=(j.sources||[]).map(s=>`<li>${safeUrl(s.u)?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}</li>`).join("");
+  document.getElementById("src").innerHTML=(j.sources||[]).map(s=>`<li>${safeUrl(s.u)?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}${s.ok===false?" (couldn't be reached on the last refresh; showing earlier listings)":""}</li>`).join("");
   render()}).catch(()=>{document.getElementById("upd").textContent="Listings could not load.";document.getElementById("days").innerHTML='<p class="empty">The listings file did not load. Try reloading the page.</p>'});
 }
 </script>
