@@ -1,0 +1,76 @@
+# Refreshes the listings every morning and publishes the site on GitHub Pages.
+#
+# It runs:
+#   - every day at about 5:15 am Chicago time (11:17 UTC; GitHub may start it a little late),
+#   - whenever you press "Run workflow" on the Actions tab,
+#   - whenever a change is merged into main (then it just republishes the site).
+name: Refresh listings and publish site
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # to save the new events.json back to the repository
+  pages: write      # to publish the site
+  id-token: write   # GitHub Pages needs this to confirm who is publishing
+
+concurrency:
+  group: refresh-and-publish
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install what the fetchers need
+        run: pip install -r requirements.txt
+
+      - name: Check the fetchers still work
+        run: python -m pytest -q
+
+      - name: Gather listings from every source
+        if: github.event_name != 'push'
+        run: python -m scraper.build
+
+      - name: Save events.json to the repository
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "calendar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add events.json
+          if git diff --cached --quiet; then
+            echo "No changes to the listings."
+          else
+            git commit -m "Refresh listings $(TZ=America/Chicago date +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Put the site files together
+        run: |
+          mkdir _site
+          cp index.html events.json _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publish:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
